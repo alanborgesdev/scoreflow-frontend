@@ -1,0 +1,61 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router";
+import { excluirMusica, listarMusicas, type Musica } from "../services/api";
+
+export function AdminMusicas() {
+  const [musicas, setMusicas] = useState<Musica[]>([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    listarMusicas("", "", controller.signal).then(setMusicas).catch(console.error);
+    return () => controller.abort();
+  }, []);
+
+  async function handleExcluir(musica: Musica) {
+    if (!window.confirm(`Excluir "${musica.titulo}"?`)) return;
+
+    try {
+      await excluirMusica(musica.id);
+      setMusicas((atuais) => atuais.filter((item) => item.id !== musica.id));
+    } catch {
+      window.alert("Não foi possível excluir a música.");
+    }
+  }
+
+  return (
+    <main className="mx-auto max-w-xl p-4 text-slate-900">
+      <h1 className="mb-4 text-2xl font-bold">Músicas cadastradas</h1>
+
+      <Link
+        to="/admin/nova"
+        className="mb-4 block rounded-lg bg-indigo-700 p-3 text-center font-semibold text-white"
+      >
+        Nova música
+      </Link>
+
+      <ul className="space-y-3">
+        {musicas.map((musica) => (
+          <li key={musica.id} className="rounded-lg border border-slate-300 p-4">
+            <p className="font-semibold">{musica.titulo}</p>
+            <p className="mb-3 text-sm text-slate-600">{musica.compositor}</p>
+            <div className="flex gap-2">
+              <Link
+                to={`/admin/musicas/${musica.id}`}
+                className="flex-1 rounded-lg border border-slate-300 p-2 text-center"
+              >
+                Editar
+              </Link>
+              <button
+                type="button"
+                onClick={() => handleExcluir(musica)}
+                className="flex-1 rounded-lg border border-slate-300 p-2 text-red-700"
+              >
+                Excluir
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </main>
+  );
+}

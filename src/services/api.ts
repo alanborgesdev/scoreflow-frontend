@@ -4,18 +4,44 @@ export type Musica = { id: number; titulo: string; compositor: string };
 export type Instrumento = { id: number; nome: string };
 
 async function get<T>(caminho: string, signal?: AbortSignal): Promise<T> {
-  const resposta = await fetch(`${API_URL}${caminho}`, { signal });
-  if (!resposta.ok) throw new Error(`Erro ${resposta.status}`);
-  return resposta.json();
+    const resposta = await fetch(`${API_URL}${caminho}`, { signal });
+    if (!resposta.ok) throw new Error(`Erro ${resposta.status}`);
+    return resposta.json();
 }
 
-export function listarMusicas(busca: string, instrumentoId: string, signal?: AbortSignal) {
-  const params = new URLSearchParams();
-  if (busca) params.set("busca", busca);
-  if (instrumentoId) params.set("instrumentoId", instrumentoId);
-  return get<Musica[]>(`/musicas?${params}`, signal);
+export function listarMusicas(
+    busca: string,
+    instrumentoId: string,
+    signal?: AbortSignal,
+) {
+    const params = new URLSearchParams();
+    if (busca) params.set("busca", busca);
+    if (instrumentoId) params.set("instrumentoId", instrumentoId);
+    return get<Musica[]>(`/musicas?${params}`, signal);
 }
 
 export function listarInstrumentos(signal?: AbortSignal) {
-  return get<Instrumento[]>("/instrumentos", signal);
+    return get<Instrumento[]>("/instrumentos", signal);
+}
+
+export type DadosMusica = Omit<Musica, "id">;
+
+export function obterMusica(id: string, signal?: AbortSignal) {
+    return get<Musica>(`/musicas/${id}`, signal);
+}
+
+export async function salvarMusica(dados: DadosMusica, id?: string) {
+    const resposta = await fetch(`${API_URL}/musicas/${id ?? ""}`, {
+        method: id ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(dados),
+    });
+    if (!resposta.ok) throw new Error(`Erro ${resposta.status}`);
+}
+
+export async function excluirMusica(id: number) {
+    const resposta = await fetch(`${API_URL}/musicas/${id}`, {
+        method: "DELETE",
+    });
+    if (!resposta.ok) throw new Error(`Erro ${resposta.status}`);
 }
