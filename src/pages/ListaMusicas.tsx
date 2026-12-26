@@ -1,10 +1,7 @@
 import { useEffect, useState } from "react";
-import {
-    listarInstrumentos,
-    listarMusicas,
-    type Instrumento,
-    type Musica,
-} from "../services/api";
+import { listarInstrumentos, type Instrumento } from "../services/api";
+import { EstadoLista } from "../components/EstadoLista";
+import { useMusicas } from "../hooks/useMusicas";
 
 const campo = "w-full rounded-lg border border-slate-300 bg-white p-3";
 
@@ -12,7 +9,10 @@ export function ListaMusicas() {
     const [busca, setBusca] = useState("");
     const [instrumentoId, setInstrumentoId] = useState("");
     const [instrumentos, setInstrumentos] = useState<Instrumento[]>([]);
-    const [musicas, setMusicas] = useState<Musica[]>([]);
+    const { musicas, carregando, erro, recarregar } = useMusicas(
+        busca,
+        instrumentoId,
+    );
 
     useEffect(() => {
         const controller = new AbortController();
@@ -21,14 +21,6 @@ export function ListaMusicas() {
             .catch(console.error);
         return () => controller.abort();
     }, []);
-
-    useEffect(() => {
-        const controller = new AbortController();
-        listarMusicas(busca, instrumentoId, controller.signal)
-            .then(setMusicas)
-            .catch(console.error);
-        return () => controller.abort();
-    }, [busca, instrumentoId]);
 
     return (
         <main className="mx-auto max-w-xl p-4 text-slate-900">
@@ -64,18 +56,26 @@ export function ListaMusicas() {
 
             <h2 className="mb-3 text-lg font-semibold">Músicas disponíveis</h2>
 
+            <EstadoLista
+                carregando={carregando}
+                erro={erro}
+                vazia={musicas.length === 0}
+                onTentarNovamente={recarregar}
+            />
+
             <ul className="space-y-3">
-                {musicas.map((musica) => (
-                    <li
-                        key={musica.id}
-                        className="rounded-lg border border-slate-300 p-4"
-                    >
-                        <p className="font-semibold">{musica.titulo}</p>
-                        <p className="text-sm text-slate-600">
-                            {musica.compositor}
-                        </p>
-                    </li>
-                ))}
+                {!carregando &&
+                    musicas.map((musica) => (
+                        <li
+                            key={musica.id}
+                            className="rounded-lg border border-slate-300 p-4"
+                        >
+                            <p className="font-semibold">{musica.titulo}</p>
+                            <p className="text-sm text-slate-600">
+                                {musica.compositor}
+                            </p>
+                        </li>
+                    ))}
             </ul>
         </main>
     );
