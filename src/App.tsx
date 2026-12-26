@@ -4,16 +4,24 @@ import { FormMusica } from "./pages/FormMusica";
 import { ListaMusicas } from "./pages/ListaMusicas";
 
 function App() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<ListaMusicas />} />
-        <Route path="/admin" element={<AdminMusicas />} />
-        <Route path="/admin/nova" element={<FormMusica />} />
-        <Route path="/admin/musicas/:id" element={<FormMusica />} />
-      </Routes>
-    </BrowserRouter>
-  );
+    return (
+        <BrowserRouter>
+            <Routes>
+                <Route path="/" element={<ListaMusicas />} />
+                {import.meta.env.DEV && (
+                    <>
+                        <Route path="/admin" element={<AdminMusicas />} />
+                        <Route path="/admin/nova" element={<FormMusica />} />
+                        <Route
+                            path="/admin/musicas/:id"
+                            element={<FormMusica />}
+                        />
+                    </>
+                )}
+                <Route path="*" element={<ListaMusicas />} />
+            </Routes>
+        </BrowserRouter>
+    );
 }
 
 export default App;
