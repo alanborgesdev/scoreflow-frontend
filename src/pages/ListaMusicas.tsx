@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-// a) substitua o import de "../services/api"
 import {
     listarCompositores,
     listarInstrumentos,
@@ -8,20 +7,28 @@ import {
 import { EstadoLista } from "../components/EstadoLista";
 import { useMusicas } from "../hooks/useMusicas";
 import { Link } from "react-router";
+import { Paginacao } from "../components/Paginacao";
 
 const campo = "w-full rounded-lg border border-slate-300 bg-white p-3";
 
 export function ListaMusicas() {
     const [busca, setBusca] = useState("");
     const [instrumentoId, setInstrumentoId] = useState("");
-    const [instrumentos, setInstrumentos] = useState<Instrumento[]>([]);
     const [compositor, setCompositor] = useState("");
+    const [pagina, setPagina] = useState(1);
+    const [instrumentos, setInstrumentos] = useState<Instrumento[]>([]);
     const [compositores, setCompositores] = useState<string[]>([]);
-    const { musicas, carregando, erro, recarregar } = useMusicas(
+    const { musicas, totalPaginas, carregando, erro, recarregar } = useMusicas(
         busca,
         instrumentoId,
         compositor,
+        pagina,
     );
+
+    function filtrar(atualizar: (valor: string) => void, valor: string) {
+        atualizar(valor);
+        setPagina(1);
+    }
 
     useEffect(() => {
         const controller = new AbortController();
@@ -51,7 +58,7 @@ export function ListaMusicas() {
                     className={campo}
                     placeholder="Título ou compositor..."
                     value={busca}
-                    onChange={(e) => setBusca(e.target.value)}
+                    onChange={(e) => filtrar(setBusca, e.target.value)}
                 />
             </label>
 
@@ -60,7 +67,7 @@ export function ListaMusicas() {
                 <select
                     className={campo}
                     value={compositor}
-                    onChange={(e) => setCompositor(e.target.value)}
+                    onChange={(e) => filtrar(setCompositor, e.target.value)}
                 >
                     <option value="">Todos os compositores</option>
                     {compositores.map((nome) => (
@@ -76,7 +83,7 @@ export function ListaMusicas() {
                 <select
                     className={campo}
                     value={instrumentoId}
-                    onChange={(e) => setInstrumentoId(e.target.value)}
+                    onChange={(e) => filtrar(setInstrumentoId, e.target.value)}
                 >
                     <option value="">Todos os instrumentos</option>
                     {instrumentos.map((instrumento) => (
@@ -112,6 +119,12 @@ export function ListaMusicas() {
                         </li>
                     ))}
             </ul>
+
+            <Paginacao
+                pagina={pagina}
+                totalPaginas={totalPaginas}
+                onMudar={setPagina}
+            />
         </main>
     );
 }

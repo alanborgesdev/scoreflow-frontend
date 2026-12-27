@@ -2,7 +2,11 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ListaMusicas } from "../src/pages/ListaMusicas";
-import { listarInstrumentos, listarMusicas, listarCompositores } from "../src/services/api";
+import {
+    listarInstrumentos,
+    listarMusicas,
+    listarCompositores,
+} from "../src/services/api";
 import { MemoryRouter } from "react-router";
 
 // substitui a API: os testes não precisam do backend ligado
@@ -23,7 +27,10 @@ describe("ListaMusicas", () => {
     afterEach(cleanup);
 
     it("mostra carregamento e depois as músicas", async () => {
-        vi.mocked(listarMusicas).mockResolvedValue([minueto]);
+        vi.mocked(listarMusicas).mockResolvedValue({
+            musicas: [minueto],
+            totalPaginas: 1,
+        });
 
         render(<ListaMusicas />, { wrapper: MemoryRouter });
 
@@ -33,7 +40,10 @@ describe("ListaMusicas", () => {
     });
 
     it("avisa quando não encontra músicas", async () => {
-        vi.mocked(listarMusicas).mockResolvedValue([]);
+        vi.mocked(listarMusicas).mockResolvedValue({
+            musicas: [],
+            totalPaginas: 1,
+        });
 
         render(<ListaMusicas />, { wrapper: MemoryRouter });
 
@@ -45,7 +55,7 @@ describe("ListaMusicas", () => {
     it("permite tentar novamente depois de um erro", async () => {
         vi.mocked(listarMusicas)
             .mockRejectedValueOnce(new Error("sem conexão"))
-            .mockResolvedValue([minueto]);
+            .mockResolvedValue({ musicas: [minueto], totalPaginas: 1 });
 
         render(<ListaMusicas />, { wrapper: MemoryRouter });
         fireEvent.click(

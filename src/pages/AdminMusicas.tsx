@@ -3,9 +3,17 @@ import { EstadoLista } from "../components/EstadoLista";
 import { useMusicas } from "../hooks/useMusicas";
 import { excluirMusica, type Musica } from "../services/api";
 import { sair } from "../services/auth";
+import { useState } from "react";
+import { Paginacao } from "../components/Paginacao";
 
 export function AdminMusicas() {
-    const { musicas, carregando, erro, recarregar } = useMusicas();
+    const [pagina, setPagina] = useState(1);
+    const { musicas, totalPaginas, carregando, erro, recarregar } = useMusicas(
+        "",
+        "",
+        "",
+        pagina,
+    );
     const navigate = useNavigate();
 
     function handleSair() {
@@ -18,7 +26,8 @@ export function AdminMusicas() {
 
         try {
             await excluirMusica(musica.id);
-            recarregar();
+            if (musicas.length === 1 && pagina > 1) setPagina(pagina - 1);
+            else recarregar();
         } catch {
             window.alert("Não foi possível excluir a música.");
         }
@@ -86,6 +95,12 @@ export function AdminMusicas() {
                         </li>
                     ))}
             </ul>
+
+            <Paginacao
+                pagina={pagina}
+                totalPaginas={totalPaginas}
+                onMudar={setPagina}
+            />
         </main>
     );
 }
