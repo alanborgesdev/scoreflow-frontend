@@ -39,8 +39,13 @@ export function FormMusica() {
         try {
             await salvarMusica({ titulo, compositor }, id);
             navigate("/admin");
-        } catch {
-            setErro("Não foi possível salvar. Confira os campos.");
+        } catch (e) {
+            // TypeError é falha de conexão, com mensagem em inglês
+            setErro(
+                e instanceof Error && !(e instanceof TypeError)
+                    ? e.message
+                    : "Não foi possível salvar.",
+            );
             setSalvando(false);
         }
     }
