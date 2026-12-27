@@ -125,6 +125,15 @@ export function ListaMusicas() {
                 totalPaginas={totalPaginas}
                 onMudar={setPagina}
             />
+
+            <footer className="mt-8 border-t border-slate-200 pt-4 text-center">
+                <Link
+                    to="/admin"
+                    className="inline-block p-2 text-sm text-indigo-700"
+                >
+                    Área do administrador
+                </Link>
+            </footer>
         </main>
     );
 }
