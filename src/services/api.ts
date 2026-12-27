@@ -67,3 +67,10 @@ export async function enviarPartitura(musicaId: string, dados: FormData) {
         throw new Error(corpo?.message ?? `Erro ${resposta.status}`);
     }
 }
+
+export async function excluirPartitura(musicaId: string, partituraId: number) {
+  const resposta = await fetch(`${API_URL}/musicas/${musicaId}/partituras/${partituraId}`, {
+    method: "DELETE",
+  });
+  if (!resposta.ok) throw new Error(`Erro ${resposta.status}`);
+}

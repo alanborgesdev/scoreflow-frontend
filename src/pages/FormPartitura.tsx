@@ -2,8 +2,11 @@ import { useEffect, useState, type SubmitEvent } from "react";
 import { Link, useParams } from "react-router";
 import {
     enviarPartitura,
+    excluirPartitura,
     listarInstrumentos,
+    obterMusica,
     type Instrumento,
+    type Partitura,
 } from "../services/api";
 
 const campo = "w-full rounded-lg border border-slate-300 bg-white p-3";
@@ -14,6 +17,38 @@ export function FormPartitura() {
     const [enviando, setEnviando] = useState(false);
     const [erro, setErro] = useState("");
     const [sucesso, setSucesso] = useState(false);
+
+    const [partituras, setPartituras] = useState<Partitura[]>([]);
+    const [versao, setVersao] = useState(0); // muda para recarregar a lista
+
+    useEffect(() => {
+        const controller = new AbortController();
+        obterMusica(id, controller.signal)
+            .then((musica) => setPartituras(musica.partituras))
+            .catch(() => {
+                if (!controller.signal.aborted)
+                    setErro("Não foi possível carregar as partituras.");
+            });
+        return () => controller.abort();
+    }, [id, versao]);
+
+    async function handleExcluir(partitura: Partitura) {
+        if (
+            !window.confirm(
+                `Excluir a partitura de ${partitura.instrumento.nome}?`,
+            )
+        )
+            return;
+
+        setErro("");
+        setSucesso(false);
+        try {
+            await excluirPartitura(id, partitura.id);
+            setVersao((v) => v + 1);
+        } catch {
+            setErro("Não foi possível excluir a partitura.");
+        }
+    }
 
     useEffect(() => {
         const controller = new AbortController();
@@ -44,6 +79,7 @@ export function FormPartitura() {
             await enviarPartitura(id, dados);
             form.reset();
             setSucesso(true);
+            setVersao((v) => v + 1);
         } catch (e) {
             setErro(
                 e instanceof Error ? e.message : "Não foi possível enviar.",
@@ -142,6 +178,35 @@ export function FormPartitura() {
                     {enviando ? "Enviando..." : "Enviar"}
                 </button>
             </form>
+
+            <h2 className="mt-8 mb-3 text-lg font-semibold">
+                Partituras enviadas
+            </h2>
+            {partituras.length === 0 && <p>Nenhuma partitura enviada.</p>}
+            <ul className="space-y-3">
+                {partituras.map((partitura) => (
+                    <li
+                        key={partitura.id}
+                        className="flex items-center justify-between rounded-lg border border-slate-300 p-4"
+                    >
+                        <a
+                            href={partitura.arquivoUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-indigo-700"
+                        >
+                            {partitura.instrumento.nome}
+                        </a>
+                        <button
+                            type="button"
+                            onClick={() => handleExcluir(partitura)}
+                            className="text-red-700"
+                        >
+                            Excluir
+                        </button>
+                    </li>
+                ))}
+            </ul>
         </main>
     );
 }
