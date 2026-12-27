@@ -36,7 +36,7 @@ Em [Área do administrador](https://scoreflow-frontend-one.vercel.app/login), cl
 
 - **Repositórios separados:** frontend e backend têm testes e deploy independentes.
 - **Leitura pública:** visitantes consultam sem criar conta. Só o administrador altera dados.
-- **Acessibilidade:** nota 100 no Lighthouse nas páginas de lista e login.
+- **Acessibilidade:** nota 100 no Lighthouse nas páginas de lista e de detalhe da música.
 
 ## Tecnologias
 
