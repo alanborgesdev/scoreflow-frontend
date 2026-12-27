@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router";
 import { AdminMusicas } from "./pages/AdminMusicas";
 import { FormMusica } from "./pages/FormMusica";
 import { ListaMusicas } from "./pages/ListaMusicas";
+import { FormPartitura } from "./pages/FormPartitura";
 
 function App() {
     return (
@@ -15,6 +16,10 @@ function App() {
                         <Route
                             path="/admin/musicas/:id"
                             element={<FormMusica />}
+                        />
+                        <Route
+                            path="/admin/musicas/:id/partitura"
+                            element={<FormPartitura />}
                         />
                     </>
                 )}

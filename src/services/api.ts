@@ -45,3 +45,14 @@ export async function excluirMusica(id: number) {
     });
     if (!resposta.ok) throw new Error(`Erro ${resposta.status}`);
 }
+
+export async function enviarPartitura(musicaId: string, dados: FormData) {
+  const resposta = await fetch(`${API_URL}/musicas/${musicaId}/partituras`, {
+    method: "POST",
+    body: dados, // sem Content-Type: o navegador define o limite do multipart
+  });
+  if (!resposta.ok) {
+    const corpo = await resposta.json().catch(() => null);
+    throw new Error(corpo?.message ?? `Erro ${resposta.status}`);
+  }
+}

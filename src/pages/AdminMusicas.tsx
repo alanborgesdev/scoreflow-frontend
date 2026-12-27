@@ -53,6 +53,12 @@ export function AdminMusicas() {
                                 >
                                     Editar
                                 </Link>
+                                <Link
+                                    to={`/admin/musicas/${musica.id}/partitura`}
+                                    className="flex-1 rounded-lg border border-slate-300 p-2 text-center"
+                                >
+                                    Partitura
+                                </Link>
                                 <button
                                     type="button"
                                     onClick={() => handleExcluir(musica)}
