@@ -30,6 +30,7 @@ describe("ListaMusicas", () => {
         vi.mocked(listarMusicas).mockResolvedValue({
             musicas: [minueto],
             totalPaginas: 1,
+            total: 1,
         });
 
         render(<ListaMusicas />, { wrapper: MemoryRouter });
@@ -43,6 +44,7 @@ describe("ListaMusicas", () => {
         vi.mocked(listarMusicas).mockResolvedValue({
             musicas: [],
             totalPaginas: 1,
+            total: 0,
         });
 
         render(<ListaMusicas />, { wrapper: MemoryRouter });
@@ -52,10 +54,32 @@ describe("ListaMusicas", () => {
         ).toBeDefined();
     });
 
+    it("limpa os filtros", async () => {
+        vi.mocked(listarMusicas).mockResolvedValue({
+            musicas: [minueto],
+            total: 1,
+            totalPaginas: 1,
+        });
+
+        render(<ListaMusicas />, { wrapper: MemoryRouter });
+        const busca = screen.getByLabelText<HTMLInputElement>("Buscar música");
+        fireEvent.change(busca, { target: { value: "min" } });
+        fireEvent.click(
+            screen.getByRole("button", { name: "✕ Limpar filtros" }),
+        );
+
+        expect(busca.value).toBe("");
+        expect(await screen.findByText("1 música encontrada")).toBeDefined();
+    });
+
     it("permite tentar novamente depois de um erro", async () => {
         vi.mocked(listarMusicas)
             .mockRejectedValueOnce(new Error("sem conexão"))
-            .mockResolvedValue({ musicas: [minueto], totalPaginas: 1 });
+            .mockResolvedValue({
+                musicas: [minueto],
+                totalPaginas: 1,
+                total: 1,
+            });
 
         render(<ListaMusicas />, { wrapper: MemoryRouter });
         fireEvent.click(

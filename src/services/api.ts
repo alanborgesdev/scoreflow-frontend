@@ -11,7 +11,11 @@ async function get<T>(caminho: string, signal?: AbortSignal): Promise<T> {
     return resposta.json();
 }
 
-export type PaginaMusicas = { musicas: Musica[]; totalPaginas: number };
+export type PaginaMusicas = {
+    musicas: Musica[];
+    total: number;
+    totalPaginas: number;
+};
 
 export function listarMusicas(
     busca: string,
