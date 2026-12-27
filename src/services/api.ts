@@ -128,3 +128,15 @@ export function enviarPartitura(musicaId: string, dados: FormData) {
 export function excluirPartitura(musicaId: string, partituraId: number) {
     return alterar(`/musicas/${musicaId}/partituras/${partituraId}`, "DELETE");
 }
+
+export function editarPartitura(
+    musicaId: string,
+    partituraId: number,
+    dados: FormData,
+) {
+    return alterar(
+        `/musicas/${musicaId}/partituras/${partituraId}`,
+        "PUT",
+        JSON.stringify(Object.fromEntries(dados)),
+    );
+}

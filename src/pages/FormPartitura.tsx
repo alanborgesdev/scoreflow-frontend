@@ -2,6 +2,7 @@ import { useEffect, useState, type SubmitEvent } from "react";
 import { useParams } from "react-router";
 import { PaginaAdmin } from "../components/PaginaAdmin";
 import {
+    editarPartitura,
     enviarPartitura,
     excluirPartitura,
     listarInstrumentos,
@@ -18,7 +19,8 @@ export function FormPartitura() {
     const [instrumentos, setInstrumentos] = useState<Instrumento[]>([]);
     const [enviando, setEnviando] = useState(false);
     const [erro, setErro] = useState("");
-    const [sucesso, setSucesso] = useState(false);
+    const [sucesso, setSucesso] = useState("");
+    const [editando, setEditando] = useState<Partitura | null>(null);
 
     const [partituras, setPartituras] = useState<Partitura[]>([]);
     const [versao, setVersao] = useState(0); // muda para recarregar a lista
@@ -34,26 +36,6 @@ export function FormPartitura() {
         return () => controller.abort();
     }, [id, versao]);
 
-    async function handleExcluir(partitura: Partitura) {
-        if (
-            !window.confirm(
-                `Excluir a partitura de ${partitura.instrumento.nome}?`,
-            )
-        )
-            return;
-
-        setErro("");
-        setSucesso(false);
-        try {
-            await excluirPartitura(id, partitura.id);
-            setVersao((v) => v + 1);
-        } catch (e) {
-            setErro(
-                e instanceof Error ? e.message : "Não foi possível excluir.",
-            );
-        }
-    }
-
     useEffect(() => {
         const controller = new AbortController();
         listarInstrumentos(controller.signal)
@@ -65,28 +47,62 @@ export function FormPartitura() {
         return () => controller.abort();
     }, []);
 
+    function escolher(partitura: Partitura | null) {
+        setEditando(partitura);
+        setErro("");
+        setSucesso("");
+        window.scrollTo(0, 0);
+    }
+
+    async function handleExcluir(partitura: Partitura) {
+        if (
+            !window.confirm(
+                `Excluir a partitura de ${partitura.instrumento.nome}?`,
+            )
+        )
+            return;
+
+        setErro("");
+        setSucesso("");
+        try {
+            await excluirPartitura(id, partitura.id);
+            if (editando?.id === partitura.id) setEditando(null);
+            setVersao((v) => v + 1);
+        } catch (e) {
+            setErro(
+                e instanceof Error ? e.message : "Não foi possível excluir.",
+            );
+        }
+    }
+
     async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
         const form = event.currentTarget;
         const dados = new FormData(form);
-        const arquivo = dados.get("arquivo") as File;
+        const arquivo = dados.get("arquivo") as File | null;
 
         setErro("");
-        setSucesso(false);
-        if (arquivo.size > 10 * 1024 * 1024) {
+        setSucesso("");
+        if (arquivo && arquivo.size > 10 * 1024 * 1024) {
             setErro("O PDF precisa ter até 10 MB.");
             return;
         }
 
         setEnviando(true);
         try {
-            await enviarPartitura(id, dados);
-            form.reset();
-            setSucesso(true);
+            if (editando) {
+                await editarPartitura(id, editando.id, dados);
+                setEditando(null);
+                setSucesso("Partitura atualizada!");
+            } else {
+                await enviarPartitura(id, dados);
+                form.reset();
+                setSucesso("Partitura enviada!");
+            }
             setVersao((v) => v + 1);
         } catch (e) {
             setErro(
-                e instanceof Error ? e.message : "Não foi possível enviar.",
+                e instanceof Error ? e.message : "Não foi possível salvar.",
             );
         } finally {
             setEnviando(false);
@@ -94,8 +110,12 @@ export function FormPartitura() {
     }
 
     return (
-        <PaginaAdmin titulo="Enviar partitura" voltar="/admin">
+        <PaginaAdmin
+            titulo={editando ? "Editar partitura" : "Enviar partitura"}
+            voltar="/admin"
+        >
             <form
+                key={editando?.id ?? "nova"}
                 onSubmit={handleSubmit}
                 className="space-y-4 rounded-2xl bg-white p-5 shadow-md"
             >
@@ -105,7 +125,7 @@ export function FormPartitura() {
                         name="instrumentoId"
                         className={campo}
                         required
-                        defaultValue=""
+                        defaultValue={editando?.instrumento.id ?? ""}
                     >
                         <option value="" disabled>
                             Selecione
@@ -122,6 +142,7 @@ export function FormPartitura() {
                     Fonte
                     <input
                         name="fonte"
+                        defaultValue={editando?.fonte}
                         className={campo}
                         required
                         placeholder="Ex.: Mutopia"
@@ -132,6 +153,7 @@ export function FormPartitura() {
                     Link da fonte (opcional)
                     <input
                         name="fonteUrl"
+                        defaultValue={editando?.fonteUrl ?? ""}
                         type="url"
                         className={campo}
                         placeholder="https://..."
@@ -144,7 +166,7 @@ export function FormPartitura() {
                         name="licenca"
                         className={campo}
                         required
-                        defaultValue=""
+                        defaultValue={editando?.licenca ?? ""}
                     >
                         <option value="" disabled>
                             Selecione
@@ -157,19 +179,26 @@ export function FormPartitura() {
 
                 <label className="block text-sm font-medium">
                     Crédito
-                    <input name="credito" className={campo} required />
-                </label>
-
-                <label className="block text-sm font-medium">
-                    Arquivo PDF
                     <input
-                        name="arquivo"
-                        type="file"
-                        accept="application/pdf"
+                        name="credito"
+                        defaultValue={editando?.credito}
                         className={campo}
                         required
                     />
                 </label>
+
+                {!editando && (
+                    <label className="block text-sm font-medium">
+                        Arquivo PDF
+                        <input
+                            name="arquivo"
+                            type="file"
+                            accept="application/pdf"
+                            className={campo}
+                            required
+                        />
+                    </label>
+                )}
 
                 {erro && (
                     <p role="alert" className="text-red-700">
@@ -178,7 +207,7 @@ export function FormPartitura() {
                 )}
                 {sucesso && (
                     <p role="status" className="text-green-700">
-                        Partitura enviada!
+                        {sucesso}
                     </p>
                 )}
 
@@ -187,8 +216,17 @@ export function FormPartitura() {
                     disabled={enviando}
                     className="w-full rounded-lg bg-indigo-700 p-3 font-semibold text-white disabled:opacity-50"
                 >
-                    {enviando ? "Enviando..." : "Enviar"}
+                    {enviando ? "Salvando..." : editando ? "Salvar" : "Enviar"}
                 </button>
+                {editando && (
+                    <button
+                        type="button"
+                        onClick={() => escolher(null)}
+                        className="w-full rounded-lg border-2 border-slate-300 p-3 font-semibold"
+                    >
+                        Cancelar
+                    </button>
+                )}
             </form>
 
             <h2 className="mt-8 mb-3 text-lg font-semibold">
@@ -209,13 +247,22 @@ export function FormPartitura() {
                         >
                             {partitura.instrumento.nome}
                         </a>
-                        <button
-                            type="button"
-                            onClick={() => handleExcluir(partitura)}
-                            className="text-red-700"
-                        >
-                            Excluir
-                        </button>
+                        <div className="flex gap-4">
+                            <button
+                                type="button"
+                                onClick={() => escolher(partitura)}
+                                className="min-h-11 text-indigo-700"
+                            >
+                                Editar
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => handleExcluir(partitura)}
+                                className="text-red-700"
+                            >
+                                Excluir
+                            </button>
+                        </div>
                     </li>
                 ))}
             </ul>
