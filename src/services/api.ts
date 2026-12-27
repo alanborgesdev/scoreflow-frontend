@@ -1,3 +1,5 @@
+import { guardarToken, obterToken, sair } from "./auth";
+
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 
 export type Musica = { id: number; titulo: string; compositor: string };
@@ -41,36 +43,58 @@ export function obterMusica(id: string, signal?: AbortSignal) {
     return get<MusicaDetalhe>(`/musicas/${id}`, signal);
 }
 
-export async function salvarMusica(dados: DadosMusica, id?: string) {
-    const resposta = await fetch(`${API_URL}/musicas/${id ?? ""}`, {
-        method: id ? "PUT" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(dados),
-    });
-    if (!resposta.ok) throw new Error(`Erro ${resposta.status}`);
-}
-
-export async function excluirMusica(id: number) {
-    const resposta = await fetch(`${API_URL}/musicas/${id}`, {
-        method: "DELETE",
-    });
-    if (!resposta.ok) throw new Error(`Erro ${resposta.status}`);
-}
-
-export async function enviarPartitura(musicaId: string, dados: FormData) {
-    const resposta = await fetch(`${API_URL}/musicas/${musicaId}/partituras`, {
+export async function entrar(email: string, senha: string) {
+    const resposta = await fetch(`${API_URL}/auth/login`, {
         method: "POST",
-        body: dados, // sem Content-Type: o navegador define o limite do multipart
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, senha }),
     });
+    if (resposta.status === 429)
+        throw new Error("Muitas tentativas. Aguarde 1 minuto.");
+    const corpo = await resposta.json().catch(() => null);
+    if (!resposta.ok)
+        throw new Error(corpo?.message ?? `Erro ${resposta.status}`);
+    guardarToken(corpo.token);
+}
+
+async function alterar(caminho: string, method: string, body?: BodyInit) {
+    const headers: Record<string, string> = {
+        Authorization: `Bearer ${obterToken()}`,
+    };
+    if (typeof body === "string") headers["Content-Type"] = "application/json";
+
+    const resposta = await fetch(`${API_URL}${caminho}`, {
+        method,
+        headers,
+        body,
+    });
+
+    if (resposta.status === 401) {
+        sair(); // token vencido ou inválido
+        window.location.assign("/login");
+    }
     if (!resposta.ok) {
         const corpo = await resposta.json().catch(() => null);
         throw new Error(corpo?.message ?? `Erro ${resposta.status}`);
     }
 }
 
-export async function excluirPartitura(musicaId: string, partituraId: number) {
-  const resposta = await fetch(`${API_URL}/musicas/${musicaId}/partituras/${partituraId}`, {
-    method: "DELETE",
-  });
-  if (!resposta.ok) throw new Error(`Erro ${resposta.status}`);
+export function salvarMusica(dados: DadosMusica, id?: string) {
+    return alterar(
+        `/musicas/${id ?? ""}`,
+        id ? "PUT" : "POST",
+        JSON.stringify(dados),
+    );
+}
+
+export function excluirMusica(id: number) {
+    return alterar(`/musicas/${id}`, "DELETE");
+}
+
+export function enviarPartitura(musicaId: string, dados: FormData) {
+    return alterar(`/musicas/${musicaId}/partituras`, "POST", dados);
+}
+
+export function excluirPartitura(musicaId: string, partituraId: number) {
+    return alterar(`/musicas/${musicaId}/partituras/${partituraId}`, "DELETE");
 }

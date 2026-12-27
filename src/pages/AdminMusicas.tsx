@@ -1,10 +1,17 @@
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { EstadoLista } from "../components/EstadoLista";
 import { useMusicas } from "../hooks/useMusicas";
 import { excluirMusica, type Musica } from "../services/api";
+import { sair } from "../services/auth";
 
 export function AdminMusicas() {
     const { musicas, carregando, erro, recarregar } = useMusicas();
+    const navigate = useNavigate();
+
+    function handleSair() {
+        sair();
+        navigate("/login");
+    }
 
     async function handleExcluir(musica: Musica) {
         if (!window.confirm(`Excluir "${musica.titulo}"?`)) return;
@@ -19,7 +26,16 @@ export function AdminMusicas() {
 
     return (
         <main className="mx-auto max-w-xl p-4 text-slate-900">
-            <h1 className="mb-4 text-2xl font-bold">Músicas cadastradas</h1>
+            <div className="mb-4 flex items-center justify-between">
+                <h1 className="text-2xl font-bold">Músicas cadastradas</h1>
+                <button
+                    type="button"
+                    onClick={handleSair}
+                    className="text-indigo-700"
+                >
+                    Sair
+                </button>
+            </div>
 
             <Link
                 to="/admin/nova"

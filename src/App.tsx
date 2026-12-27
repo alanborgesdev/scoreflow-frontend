@@ -4,26 +4,24 @@ import { FormMusica } from "./pages/FormMusica";
 import { ListaMusicas } from "./pages/ListaMusicas";
 import { FormPartitura } from "./pages/FormPartitura";
 import { DetalheMusica } from "./pages/DetalheMusica";
+import { Login } from "./pages/Login";
+import { RotaProtegida } from "./components/RotaProtegida";
 
 function App() {
     return (
         <BrowserRouter>
             <Routes>
                 <Route path="/" element={<ListaMusicas />} />
-                {import.meta.env.DEV && (
-                    <>
-                        <Route path="/admin" element={<AdminMusicas />} />
-                        <Route path="/admin/nova" element={<FormMusica />} />
-                        <Route
-                            path="/admin/musicas/:id"
-                            element={<FormMusica />}
-                        />
-                        <Route
-                            path="/admin/musicas/:id/partitura"
-                            element={<FormPartitura />}
-                        />
-                    </>
-                )}
+                <Route path="/login" element={<Login />} />
+                <Route element={<RotaProtegida />}>
+                    <Route path="/admin" element={<AdminMusicas />} />
+                    <Route path="/admin/nova" element={<FormMusica />} />
+                    <Route path="/admin/musicas/:id" element={<FormMusica />} />
+                    <Route
+                        path="/admin/musicas/:id/partitura"
+                        element={<FormPartitura />}
+                    />
+                </Route>
                 <Route path="/musicas/:id" element={<DetalheMusica />} />
                 <Route path="*" element={<ListaMusicas />} />
             </Routes>
