@@ -4,7 +4,7 @@
 
 O ScoreFlow é uma plataforma para encontrar e abrir partituras em PDF por música e instrumento.
 
-Projeto em desenvolvimento. Já é possível consultar e buscar músicas. Os próximos passos incluem as partituras em PDF e o login do administrador.
+Visitantes buscam músicas e abrem as partituras em PDF sem login. Apenas o administrador cadastra, edita, exclui e envia arquivos.
 
 ## Demonstração
 
