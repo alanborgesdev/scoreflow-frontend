@@ -12,6 +12,28 @@ Acesse o projeto publicado: https://scoreflow-frontend-one.vercel.app
 
 A primeira carga pode levar cerca de 50 segundos, porque a API usa uma hospedagem gratuita.
 
+## Telas
+
+![Lista de músicas com busca, filtros e paginação](docs/lista.png)
+
+![Página da música com a partitura em PDF](docs/detalhe.png)
+
+![Painel do administrador](docs/admin.png)
+
+## Funcionalidades
+
+- Busca por título ou compositor
+- Filtros por compositor e instrumento
+- Lista paginada
+- PDF com fonte, licença e crédito
+- Área do administrador para cadastrar, editar, excluir e enviar partituras
+
+## Decisões técnicas
+
+- **Repositórios separados:** frontend e backend têm testes e deploy independentes.
+- **Leitura pública:** visitantes consultam sem criar conta. Só o administrador altera dados.
+- **Acessibilidade:** nota 100 no Lighthouse nas páginas de lista e login.
+
 ## Tecnologias
 
 React, TypeScript, Vite, Tailwind CSS, Vitest, GitHub Actions e Vercel.
