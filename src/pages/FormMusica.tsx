@@ -1,8 +1,10 @@
 import { useEffect, useState, type SubmitEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { obterMusica, salvarMusica } from "../services/api";
+import { PaginaAdmin } from "../components/PaginaAdmin";
 
-const campo = "w-full rounded-lg border border-slate-300 bg-white p-3";
+const campo =
+    "w-full rounded-lg border-2 border-slate-300 bg-white p-3 font-normal";
 
 export function FormMusica() {
     const { id } = useParams();
@@ -51,15 +53,14 @@ export function FormMusica() {
     }
 
     return (
-        <main className="mx-auto max-w-xl p-4 text-slate-900">
-            <Link to="/admin" className="text-indigo-700">
-                ← Voltar
-            </Link>
-            <h1 className="my-4 text-2xl font-bold">
-                {id ? "Editar música" : "Nova música"}
-            </h1>
-
-            <form onSubmit={handleSubmit} className="space-y-4">
+        <PaginaAdmin
+            titulo={id ? "Editar música" : "Nova música"}
+            voltar="/admin"
+        >
+            <form
+                onSubmit={handleSubmit}
+                className="space-y-4 rounded-2xl bg-white p-5 shadow-md"
+            >
                 <label className="block text-sm font-medium">
                     Título
                     <input
@@ -94,6 +95,6 @@ export function FormMusica() {
                     {salvando ? "Salvando..." : "Salvar"}
                 </button>
             </form>
-        </main>
+        </PaginaAdmin>
     );
 }

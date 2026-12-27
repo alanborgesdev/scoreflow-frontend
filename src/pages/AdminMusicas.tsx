@@ -5,6 +5,7 @@ import { excluirMusica, type Musica } from "../services/api";
 import { sair } from "../services/auth";
 import { useState } from "react";
 import { Paginacao } from "../components/Paginacao";
+import { PaginaAdmin } from "../components/PaginaAdmin";
 
 export function AdminMusicas() {
     const [pagina, setPagina] = useState(1);
@@ -34,21 +35,22 @@ export function AdminMusicas() {
     }
 
     return (
-        <main className="mx-auto max-w-xl p-4 text-slate-900">
-            <div className="mb-4 flex items-center justify-between">
-                <h1 className="text-2xl font-bold">Músicas cadastradas</h1>
+        <PaginaAdmin
+            titulo="Músicas cadastradas"
+            larga
+            acao={
                 <button
                     type="button"
                     onClick={handleSair}
-                    className="text-indigo-700"
+                    className="min-h-11 px-2 text-sm"
                 >
                     Sair
                 </button>
-            </div>
-
+            }
+        >
             <Link
                 to="/admin/nova"
-                className="mb-4 block rounded-lg bg-indigo-700 p-3 text-center font-semibold text-white"
+                className="mb-4 block rounded-xl border-2 border-indigo-700 bg-white p-3 text-center font-semibold text-indigo-700 shadow-md"
             >
                 Nova música
             </Link>
@@ -60,34 +62,46 @@ export function AdminMusicas() {
                 onTentarNovamente={recarregar}
             />
 
-            <ul className="space-y-3">
+            <ul className="grid auto-rows-fr gap-3 md:grid-cols-2">
                 {!carregando &&
                     musicas.map((musica) => (
                         <li
                             key={musica.id}
-                            className="rounded-lg border border-slate-300 p-4"
+                            className="flex flex-col rounded-2xl border border-slate-200 bg-white p-3.5"
                         >
-                            <p className="font-semibold">{musica.titulo}</p>
-                            <p className="mb-3 text-sm text-slate-600">
-                                {musica.compositor}
-                            </p>
+                            <div className="mb-3 flex flex-1 items-center gap-3">
+                                <span
+                                    aria-hidden="true"
+                                    className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-lg font-bold text-indigo-700"
+                                >
+                                    {musica.titulo.charAt(0)}
+                                </span>
+                                <div className="min-w-0">
+                                    <p className="line-clamp-2 font-semibold wrap-anywhere">
+                                        {musica.titulo}
+                                    </p>
+                                    <p className="text-sm text-slate-600">
+                                        {musica.compositor}
+                                    </p>
+                                </div>
+                            </div>
                             <div className="flex gap-2">
                                 <Link
                                     to={`/admin/musicas/${musica.id}`}
-                                    className="flex-1 rounded-lg border border-slate-300 p-2 text-center"
+                                    className="flex-1 rounded-lg border border-slate-300 p-2 text-center hover:border-indigo-700"
                                 >
                                     Editar
                                 </Link>
                                 <Link
                                     to={`/admin/musicas/${musica.id}/partitura`}
-                                    className="flex-1 rounded-lg border border-slate-300 p-2 text-center"
+                                    className="flex-1 rounded-lg border border-slate-300 p-2 text-center hover:border-indigo-700"
                                 >
                                     Partitura
                                 </Link>
                                 <button
                                     type="button"
                                     onClick={() => handleExcluir(musica)}
-                                    className="flex-1 rounded-lg border border-slate-300 p-2 text-red-700"
+                                    className="flex-1 rounded-lg border border-slate-300 p-2 text-red-700 hover:border-red-700"
                                 >
                                     Excluir
                                 </button>
@@ -101,6 +115,6 @@ export function AdminMusicas() {
                 totalPaginas={totalPaginas}
                 onMudar={setPagina}
             />
-        </main>
+        </PaginaAdmin>
     );
 }

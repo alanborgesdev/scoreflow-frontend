@@ -1,5 +1,6 @@
 import { useEffect, useState, type SubmitEvent } from "react";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
+import { PaginaAdmin } from "../components/PaginaAdmin";
 import {
     enviarPartitura,
     excluirPartitura,
@@ -9,7 +10,7 @@ import {
     type Partitura,
 } from "../services/api";
 
-const campo = "w-full rounded-lg border border-slate-300 bg-white p-3";
+const campo = "w-full rounded-lg border-2 border-slate-300 bg-white p-3 font-normal";
 
 export function FormPartitura() {
     const { id = "" } = useParams();
@@ -89,25 +90,13 @@ export function FormPartitura() {
         }
     }
 
-    return (
-        <main className="mx-auto max-w-xl p-4 text-slate-900">
-            <Link to="/admin" className="text-indigo-700">
-                ← Voltar
-            </Link>
-            <h1 className="my-4 text-2xl font-bold">Enviar partitura</h1>
-
-            <form onSubmit={handleSubmit} className="space-y-4">
+       return (
+        <PaginaAdmin titulo="Enviar partitura" voltar="/admin">
+            <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl bg-white p-5 shadow-md">
                 <label className="block text-sm font-medium">
                     Instrumento
-                    <select
-                        name="instrumentoId"
-                        className={campo}
-                        required
-                        defaultValue=""
-                    >
-                        <option value="" disabled>
-                            Selecione
-                        </option>
+                    <select name="instrumentoId" className={campo} required defaultValue="">
+                        <option value="" disabled>Selecione</option>
                         {instrumentos.map((instrumento) => (
                             <option key={instrumento.id} value={instrumento.id}>
                                 {instrumento.nome}
@@ -118,35 +107,18 @@ export function FormPartitura() {
 
                 <label className="block text-sm font-medium">
                     Fonte
-                    <input
-                        name="fonte"
-                        className={campo}
-                        required
-                        placeholder="Ex.: Mutopia"
-                    />
+                    <input name="fonte" className={campo} required placeholder="Ex.: Mutopia" />
                 </label>
 
                 <label className="block text-sm font-medium">
                     Link da fonte (opcional)
-                    <input
-                        name="fonteUrl"
-                        type="url"
-                        className={campo}
-                        placeholder="https://..."
-                    />
+                    <input name="fonteUrl" type="url" className={campo} placeholder="https://..." />
                 </label>
 
                 <label className="block text-sm font-medium">
                     Licença
-                    <select
-                        name="licenca"
-                        className={campo}
-                        required
-                        defaultValue=""
-                    >
-                        <option value="" disabled>
-                            Selecione
-                        </option>
+                    <select name="licenca" className={campo} required defaultValue="">
+                        <option value="" disabled>Selecione</option>
                         <option value="DOMINIO_PUBLICO">Domínio público</option>
                         <option value="CC_BY">CC BY</option>
                         <option value="CC_BY_SA">CC BY-SA</option>
@@ -160,25 +132,11 @@ export function FormPartitura() {
 
                 <label className="block text-sm font-medium">
                     Arquivo PDF
-                    <input
-                        name="arquivo"
-                        type="file"
-                        accept="application/pdf"
-                        className={campo}
-                        required
-                    />
+                    <input name="arquivo" type="file" accept="application/pdf" className={campo} required />
                 </label>
 
-                {erro && (
-                    <p role="alert" className="text-red-700">
-                        {erro}
-                    </p>
-                )}
-                {sucesso && (
-                    <p role="status" className="text-green-700">
-                        Partitura enviada!
-                    </p>
-                )}
+                {erro && <p role="alert" className="text-red-700">{erro}</p>}
+                {sucesso && <p role="status" className="text-green-700">Partitura enviada!</p>}
 
                 <button
                     type="submit"
@@ -189,34 +147,20 @@ export function FormPartitura() {
                 </button>
             </form>
 
-            <h2 className="mt-8 mb-3 text-lg font-semibold">
-                Partituras enviadas
-            </h2>
+            <h2 className="mt-8 mb-3 text-lg font-semibold">Partituras enviadas</h2>
             {partituras.length === 0 && <p>Nenhuma partitura enviada.</p>}
             <ul className="space-y-3">
                 {partituras.map((partitura) => (
-                    <li
-                        key={partitura.id}
-                        className="flex items-center justify-between rounded-lg border border-slate-300 p-4"
-                    >
-                        <a
-                            href={partitura.arquivoUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-indigo-700"
-                        >
+                    <li key={partitura.id} className="flex items-center justify-between rounded-2xl bg-white p-4 shadow-sm">
+                        <a href={partitura.arquivoUrl} target="_blank" rel="noreferrer" className="text-indigo-700">
                             {partitura.instrumento.nome}
                         </a>
-                        <button
-                            type="button"
-                            onClick={() => handleExcluir(partitura)}
-                            className="text-red-700"
-                        >
+                        <button type="button" onClick={() => handleExcluir(partitura)} className="text-red-700">
                             Excluir
                         </button>
                     </li>
                 ))}
             </ul>
-        </main>
+        </PaginaAdmin>
     );
 }
