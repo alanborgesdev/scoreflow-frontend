@@ -26,8 +26,19 @@ export function listarInstrumentos(signal?: AbortSignal) {
 
 export type DadosMusica = Omit<Musica, "id">;
 
+export type Partitura = {
+    id: number;
+    arquivoUrl: string;
+    fonte: string;
+    licenca: "DOMINIO_PUBLICO" | "CC_BY" | "CC_BY_SA";
+    credito: string;
+    instrumento: Instrumento;
+};
+
+export type MusicaDetalhe = Musica & { partituras: Partitura[] };
+
 export function obterMusica(id: string, signal?: AbortSignal) {
-    return get<Musica>(`/musicas/${id}`, signal);
+    return get<MusicaDetalhe>(`/musicas/${id}`, signal);
 }
 
 export async function salvarMusica(dados: DadosMusica, id?: string) {
@@ -47,12 +58,12 @@ export async function excluirMusica(id: number) {
 }
 
 export async function enviarPartitura(musicaId: string, dados: FormData) {
-  const resposta = await fetch(`${API_URL}/musicas/${musicaId}/partituras`, {
-    method: "POST",
-    body: dados, // sem Content-Type: o navegador define o limite do multipart
-  });
-  if (!resposta.ok) {
-    const corpo = await resposta.json().catch(() => null);
-    throw new Error(corpo?.message ?? `Erro ${resposta.status}`);
-  }
+    const resposta = await fetch(`${API_URL}/musicas/${musicaId}/partituras`, {
+        method: "POST",
+        body: dados, // sem Content-Type: o navegador define o limite do multipart
+    });
+    if (!resposta.ok) {
+        const corpo = await resposta.json().catch(() => null);
+        throw new Error(corpo?.message ?? `Erro ${resposta.status}`);
+    }
 }

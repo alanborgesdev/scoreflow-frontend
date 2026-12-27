@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { listarInstrumentos, type Instrumento } from "../services/api";
 import { EstadoLista } from "../components/EstadoLista";
 import { useMusicas } from "../hooks/useMusicas";
+import { Link } from "react-router";
 
 const campo = "w-full rounded-lg border border-slate-300 bg-white p-3";
 
@@ -66,14 +67,16 @@ export function ListaMusicas() {
             <ul className="space-y-3">
                 {!carregando &&
                     musicas.map((musica) => (
-                        <li
-                            key={musica.id}
-                            className="rounded-lg border border-slate-300 p-4"
-                        >
-                            <p className="font-semibold">{musica.titulo}</p>
-                            <p className="text-sm text-slate-600">
-                                {musica.compositor}
-                            </p>
+                        <li key={musica.id}>
+                            <Link
+                                to={`/musicas/${musica.id}`}
+                                className="block rounded-lg border border-slate-300 p-4 hover:border-indigo-700"
+                            >
+                                <p className="font-semibold">{musica.titulo}</p>
+                                <p className="text-sm text-slate-600">
+                                    {musica.compositor}
+                                </p>
+                            </Link>
                         </li>
                     ))}
             </ul>

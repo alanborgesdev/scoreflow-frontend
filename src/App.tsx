@@ -3,6 +3,7 @@ import { AdminMusicas } from "./pages/AdminMusicas";
 import { FormMusica } from "./pages/FormMusica";
 import { ListaMusicas } from "./pages/ListaMusicas";
 import { FormPartitura } from "./pages/FormPartitura";
+import { DetalheMusica } from "./pages/DetalheMusica";
 
 function App() {
     return (
@@ -23,6 +24,7 @@ function App() {
                         />
                     </>
                 )}
+                <Route path="/musicas/:id" element={<DetalheMusica />} />
                 <Route path="*" element={<ListaMusicas />} />
             </Routes>
         </BrowserRouter>
