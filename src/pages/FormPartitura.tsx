@@ -127,6 +127,16 @@ export function FormPartitura() {
                 </label>
 
                 <label className="block text-sm font-medium">
+                    Link da fonte (opcional)
+                    <input
+                        name="fonteUrl"
+                        type="url"
+                        className={campo}
+                        placeholder="https://..."
+                    />
+                </label>
+
+                <label className="block text-sm font-medium">
                     Licença
                     <select
                         name="licenca"

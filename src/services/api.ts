@@ -51,6 +51,7 @@ export type Partitura = {
     id: number;
     arquivoUrl: string;
     fonte: string;
+    fonteUrl?: string | null;
     licenca: "DOMINIO_PUBLICO" | "CC_BY" | "CC_BY_SA";
     credito: string;
     instrumento: Instrumento;
