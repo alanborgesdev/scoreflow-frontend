@@ -19,6 +19,11 @@ function classeCampo(ativo: boolean) {
     return `h-12 w-full rounded-lg border-2 px-3 font-normal ${cor} ${foco}`;
 }
 
+function textoPartituras(total: number) {
+    if (total === 0) return "Sem partitura";
+    return total === 1 ? "1 partitura" : `${total} partituras`;
+}
+
 export function ListaMusicas() {
     const [busca, setBusca] = useState("");
     const [instrumentoId, setInstrumentoId] = useState("");
@@ -179,20 +184,42 @@ export function ListaMusicas() {
                     onTentarNovamente={recarregar}
                 />
 
-                <ul className="space-y-3">
+                <ul className="grid auto-rows-fr gap-3 md:grid-cols-2">
                     {!carregando &&
                         musicas.map((musica) => (
                             <li key={musica.id}>
                                 <Link
                                     to={`/musicas/${musica.id}`}
-                                    className="block rounded-lg border border-slate-300 p-4 hover:border-indigo-700"
+                                    className={`group flex h-full min-h-24 items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 transition hover:-translate-y-0.5 hover:border-indigo-700 hover:shadow-lg motion-reduce:transform-none motion-reduce:transition-none ${foco}`}
                                 >
-                                    <p className="font-semibold">
-                                        {musica.titulo}
-                                    </p>
-                                    <p className="text-sm text-slate-600">
-                                        {musica.compositor}
-                                    </p>
+                                    <span
+                                        aria-hidden="true"
+                                        className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-lg font-bold text-indigo-700"
+                                    >
+                                        {musica.titulo.charAt(0)}
+                                    </span>
+                                    <span className="min-w-0 flex-1">
+                                        <span className="line-clamp-2 font-semibold wrap-anywhere">
+                                            {musica.titulo}
+                                        </span>
+                                        <span className="block text-sm text-slate-600">
+                                            {musica.compositor}
+                                        </span>
+                                        {musica.totalPartituras !==
+                                            undefined && (
+                                            <span className="mt-1 block text-xs font-semibold text-indigo-800">
+                                                {textoPartituras(
+                                                    musica.totalPartituras,
+                                                )}
+                                            </span>
+                                        )}
+                                    </span>
+                                    <span
+                                        aria-hidden="true"
+                                        className="flex size-8 shrink-0 items-center justify-center rounded-full border border-indigo-200 text-indigo-700 group-hover:bg-indigo-700 group-hover:text-white"
+                                    >
+                                        →
+                                    </span>
                                 </Link>
                             </li>
                         ))}

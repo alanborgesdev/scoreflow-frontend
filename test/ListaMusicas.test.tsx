@@ -28,7 +28,7 @@ describe("ListaMusicas", () => {
 
     it("mostra carregamento e depois as músicas", async () => {
         vi.mocked(listarMusicas).mockResolvedValue({
-            musicas: [minueto],
+            musicas: [{ ...minueto, totalPartituras: 2 }],
             totalPaginas: 1,
             total: 1,
         });
@@ -38,6 +38,7 @@ describe("ListaMusicas", () => {
         expect(screen.getByText("Carregando músicas...")).toBeDefined();
         expect(await screen.findByText("Minueto")).toBeDefined();
         expect(screen.queryByText("Carregando músicas...")).toBeNull();
+        expect(screen.getByText("2 partituras")).toBeDefined();
     });
 
     it("avisa quando não encontra músicas", async () => {

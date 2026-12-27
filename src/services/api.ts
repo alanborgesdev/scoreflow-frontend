@@ -2,7 +2,13 @@ import { guardarToken, obterToken, sair } from "./auth";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 
-export type Musica = { id: number; titulo: string; compositor: string };
+export type Musica = {
+    id: number;
+    titulo: string;
+    compositor: string;
+    totalPartituras?: number;
+};
+
 export type Instrumento = { id: number; nome: string };
 
 async function get<T>(caminho: string, signal?: AbortSignal): Promise<T> {
