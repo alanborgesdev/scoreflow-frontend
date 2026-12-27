@@ -1,33 +1,54 @@
 type Props = {
-  carregando: boolean;
-  erro: boolean;
-  vazia: boolean;
-  onTentarNovamente: () => void;
+    carregando: boolean;
+    erro: boolean;
+    vazia: boolean;
+    onTentarNovamente: () => void;
 };
 
 export function EstadoLista({ carregando, erro, vazia, onTentarNovamente }: Props) {
-  if (carregando) {
-    return <p role="status" className="text-slate-600">Carregando músicas...</p>;
-  }
+    if (carregando) {
+        return (
+            <div role="status">
+                <span className="sr-only">Carregando músicas...</span>
+                <div aria-hidden="true" className="grid gap-3 md:grid-cols-2">
+                    {[1, 2, 3, 4].map((n) => (
+                        <div key={n} className="flex min-h-24 animate-pulse items-center gap-3 rounded-2xl bg-white p-3.5 motion-reduce:animate-none">
+                            <div className="size-11 shrink-0 rounded-xl bg-slate-200" />
+                            <div className="flex-1 space-y-2">
+                                <div className="h-4 w-3/5 rounded bg-slate-200" />
+                                <div className="h-3 w-2/5 rounded bg-slate-200" />
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+    }
 
-  if (erro) {
-    return (
-      <div role="alert">
-        <p className="mb-2 text-red-700">Não foi possível carregar as músicas.</p>
-        <button
-          type="button"
-          onClick={onTentarNovamente}
-          className="rounded-lg border border-slate-300 px-4 py-2"
-        >
-          Tentar novamente
-        </button>
-      </div>
-    );
-  }
+    if (erro) {
+        return (
+            <div role="alert" className="rounded-2xl border border-red-300 bg-red-50 p-5 text-center">
+                <p className="font-bold text-red-800">Não foi possível carregar as músicas.</p>
+                <p className="mb-3 text-sm text-red-900">O servidor pode levar até 1 minuto para acordar.</p>
+                <button
+                    type="button"
+                    onClick={onTentarNovamente}
+                    className="min-h-11 rounded-lg bg-indigo-700 px-4 font-semibold text-white"
+                >
+                    Tentar novamente
+                </button>
+            </div>
+        );
+    }
 
-  if (vazia) {
-    return <p className="text-slate-600">Nenhuma música encontrada.</p>;
-  }
+    if (vazia) {
+        return (
+            <div className="rounded-2xl border border-dashed border-slate-400 bg-white p-6 text-center">
+                <p className="font-bold">Nenhuma música encontrada.</p>
+                <p className="text-sm text-slate-600">Tente outro título ou remova algum filtro.</p>
+            </div>
+        );
+    }
 
-  return null;
+    return null;
 }

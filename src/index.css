@@ -1,1 +1,10 @@
 @import "tailwindcss";
+
+/* contorno visível para quem navega pelo teclado */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid var(--color-amber-500);
+    outline-offset: 2px;
+}
