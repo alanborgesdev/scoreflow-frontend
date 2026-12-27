@@ -2,13 +2,14 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ListaMusicas } from "../src/pages/ListaMusicas";
-import { listarInstrumentos, listarMusicas } from "../src/services/api";
+import { listarInstrumentos, listarMusicas, listarCompositores } from "../src/services/api";
 import { MemoryRouter } from "react-router";
 
 // substitui a API: os testes não precisam do backend ligado
 vi.mock("../src/services/api", () => ({
     listarMusicas: vi.fn(),
     listarInstrumentos: vi.fn(),
+    listarCompositores: vi.fn(),
 }));
 
 const minueto = { id: 1, titulo: "Minueto", compositor: "Bach" };
@@ -17,6 +18,7 @@ describe("ListaMusicas", () => {
     beforeEach(() => {
         vi.resetAllMocks();
         vi.mocked(listarInstrumentos).mockResolvedValue([]);
+        vi.mocked(listarCompositores).mockResolvedValue([]);
     });
     afterEach(cleanup);
 

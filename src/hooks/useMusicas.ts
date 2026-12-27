@@ -1,19 +1,19 @@
 import { useEffect, useState } from "react";
 import { listarMusicas, type Musica } from "../services/api";
 
-export function useMusicas(busca = "", instrumentoId = "") {
+export function useMusicas(busca = "", instrumentoId = "", compositor = "") {
   const [tentativa, setTentativa] = useState(0);
   const [resultado, setResultado] = useState({
     chave: "",
     musicas: [] as Musica[],
     erro: false,
   });
-  const chave = JSON.stringify([busca, instrumentoId, tentativa]);
+  const chave = JSON.stringify([busca, instrumentoId, compositor, tentativa]);
 
   useEffect(() => {
     const controller = new AbortController();
 
-    listarMusicas(busca, instrumentoId, controller.signal)
+    listarMusicas(busca, instrumentoId, compositor, controller.signal)
       .then((musicas) => setResultado({ chave, musicas, erro: false }))
       .catch(() => {
         if (!controller.signal.aborted) {
@@ -22,7 +22,7 @@ export function useMusicas(busca = "", instrumentoId = "") {
       });
 
     return () => controller.abort();
-  }, [busca, instrumentoId, chave]);
+  }, [busca, instrumentoId, compositor, chave]);
 
   const carregando = resultado.chave !== chave;
 

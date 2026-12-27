@@ -14,12 +14,18 @@ async function get<T>(caminho: string, signal?: AbortSignal): Promise<T> {
 export function listarMusicas(
     busca: string,
     instrumentoId: string,
+    compositor: string,
     signal?: AbortSignal,
 ) {
     const params = new URLSearchParams();
     if (busca) params.set("busca", busca);
     if (instrumentoId) params.set("instrumentoId", instrumentoId);
+    if (compositor) params.set("compositor", compositor);
     return get<Musica[]>(`/musicas?${params}`, signal);
+}
+
+export function listarCompositores(signal?: AbortSignal) {
+    return get<string[]>("/musicas/compositores", signal);
 }
 
 export function listarInstrumentos(signal?: AbortSignal) {

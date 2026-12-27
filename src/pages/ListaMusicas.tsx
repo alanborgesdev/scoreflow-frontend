@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import { listarInstrumentos, type Instrumento } from "../services/api";
+// a) substitua o import de "../services/api"
+import {
+    listarCompositores,
+    listarInstrumentos,
+    type Instrumento,
+} from "../services/api";
 import { EstadoLista } from "../components/EstadoLista";
 import { useMusicas } from "../hooks/useMusicas";
 import { Link } from "react-router";
@@ -10,10 +15,21 @@ export function ListaMusicas() {
     const [busca, setBusca] = useState("");
     const [instrumentoId, setInstrumentoId] = useState("");
     const [instrumentos, setInstrumentos] = useState<Instrumento[]>([]);
+    const [compositor, setCompositor] = useState("");
+    const [compositores, setCompositores] = useState<string[]>([]);
     const { musicas, carregando, erro, recarregar } = useMusicas(
         busca,
         instrumentoId,
+        compositor,
     );
+
+    useEffect(() => {
+        const controller = new AbortController();
+        listarCompositores(controller.signal)
+            .then(setCompositores)
+            .catch(console.error);
+        return () => controller.abort();
+    }, []);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -37,6 +53,22 @@ export function ListaMusicas() {
                     value={busca}
                     onChange={(e) => setBusca(e.target.value)}
                 />
+            </label>
+
+            <label className="mb-3 block text-sm font-medium">
+                Compositor
+                <select
+                    className={campo}
+                    value={compositor}
+                    onChange={(e) => setCompositor(e.target.value)}
+                >
+                    <option value="">Todos os compositores</option>
+                    {compositores.map((nome) => (
+                        <option key={nome} value={nome}>
+                            {nome}
+                        </option>
+                    ))}
+                </select>
             </label>
 
             <label className="mb-6 block text-sm font-medium">
