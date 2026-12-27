@@ -14,11 +14,11 @@ A primeira carga pode levar cerca de 50 segundos, porque a API usa uma hospedage
 
 ## Telas
 
-![Lista de músicas com busca, filtros e paginação](docs/lista.png)
+![Lista de músicas com busca, filtros e paginação](screenshots/lista.png)
 
-![Página da música com a partitura em PDF](docs/detalhe.png)
+![Página da música com a partitura em PDF](screenshots/detalhe.png)
 
-![Painel do administrador](docs/admin.png)
+![Painel do administrador](screenshots/admin.png)
 
 ## Funcionalidades
 
