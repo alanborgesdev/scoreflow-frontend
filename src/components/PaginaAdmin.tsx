@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
+import { ehVisitante } from "../services/auth";
 
 type Props = {
     titulo: string;
@@ -22,7 +23,9 @@ export function PaginaAdmin({ titulo, voltar, acao, larga, children }: Props) {
                                 ← Voltar
                             </Link>
                         ) : (
-                            <span className="text-sm font-semibold">ScoreFlow</span>
+                            <span className="text-sm font-semibold">
+                                ScoreFlow
+                            </span>
                         )}
                         {acao}
                     </div>
@@ -43,12 +46,23 @@ export function PaginaAdmin({ titulo, voltar, acao, larga, children }: Props) {
                                 <circle cx="18" cy="16" r="3" />
                             </svg>
                         </div>
-                        <h1 className="text-2xl font-bold leading-tight">{titulo}</h1>
+                        <h1 className="text-2xl font-bold leading-tight">
+                            {titulo}
+                        </h1>
                     </div>
                 </div>
             </header>
 
-            <main className={`mx-auto -mt-11 px-4 pb-8 ${largura}`}>{children}</main>
+            <main className={`mx-auto -mt-11 px-4 pb-8 ${largura}`}>
+                {" "}
+                {ehVisitante() && (
+                    <p className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-semibold text-amber-900 shadow-md">
+                        Modo demonstração: você pode navegar, mas nada é
+                        alterado.
+                    </p>
+                )}
+                {children}
+            </main>
         </div>
     );
 }

@@ -29,8 +29,10 @@ export function AdminMusicas() {
             await excluirMusica(musica.id);
             if (musicas.length === 1 && pagina > 1) setPagina(pagina - 1);
             else recarregar();
-        } catch {
-            window.alert("Não foi possível excluir a música.");
+        } catch (e) {
+            window.alert(
+                e instanceof Error ? e.message : "Não foi possível excluir.",
+            );
         }
     }
 

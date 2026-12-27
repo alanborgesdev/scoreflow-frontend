@@ -77,6 +77,16 @@ export async function entrar(email: string, senha: string) {
     guardarToken(corpo.token);
 }
 
+export async function entrarComoVisitante() {
+    const resposta = await fetch(`${API_URL}/auth/visitante`, {
+        method: "POST",
+    });
+    if (resposta.status === 429)
+        throw new Error("Muitas tentativas. Aguarde 1 minuto.");
+    if (!resposta.ok) throw new Error("Não foi possível entrar.");
+    guardarToken((await resposta.json()).token);
+}
+
 async function alterar(caminho: string, method: string, body?: BodyInit) {
     const headers: Record<string, string> = {
         Authorization: `Bearer ${obterToken()}`,

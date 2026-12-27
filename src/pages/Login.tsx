@@ -1,6 +1,6 @@
 import { useState, type SubmitEvent } from "react";
 import { useNavigate } from "react-router";
-import { entrar } from "../services/api";
+import { entrar, entrarComoVisitante } from "../services/api";
 import { PaginaAdmin } from "../components/PaginaAdmin";
 
 const campo =
@@ -29,8 +29,25 @@ export function Login() {
         }
     }
 
+    async function handleVisitante() {
+        setEntrando(true);
+        setErro("");
+
+        try {
+            await entrarComoVisitante();
+            navigate("/admin");
+        } catch (e) {
+            setErro(
+                e instanceof Error && !(e instanceof TypeError)
+                    ? e.message
+                    : "Não foi possível entrar.",
+            );
+            setEntrando(false);
+        }
+    }
+
     return (
-        <PaginaAdmin titulo="Entrar como administrador" voltar="/">
+        <PaginaAdmin titulo="Área do administrador" voltar="/">
             <form
                 onSubmit={handleSubmit}
                 className="space-y-4 rounded-2xl bg-white p-5 shadow-md"
@@ -73,6 +90,18 @@ export function Login() {
                     {entrando ? "Entrando..." : "Entrar"}
                 </button>
             </form>
+
+            <button
+                type="button"
+                onClick={handleVisitante}
+                disabled={entrando}
+                className="mt-4 w-full rounded-xl border-2 border-indigo-700 bg-white p-3 font-semibold text-indigo-700 disabled:opacity-50"
+            >
+                Entrar como visitante
+            </button>
+            <p className="mt-2 text-center text-sm text-slate-600">
+                Conheça a área administrativa sem alterar os dados.
+            </p>
         </PaginaAdmin>
     );
 }
