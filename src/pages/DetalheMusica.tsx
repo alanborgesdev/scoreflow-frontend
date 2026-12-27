@@ -1,10 +1,13 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import {
     obterMusica,
     type MusicaDetalhe,
     type Partitura,
 } from "../services/api";
+
+// a biblioteca de PDF é pesada: só é baixada na página da música
+const VisualizadorPdf = lazy(() => import("../components/VisualizadorPdf"));
 
 const licencas: Record<Partitura["licenca"], string> = {
     DOMINIO_PUBLICO: "Domínio público",
@@ -100,6 +103,16 @@ export function DetalheMusica() {
                         <span className="inline-block rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800">
                             {licencas[partitura.licenca]}
                         </span>
+
+                        <Suspense
+                            fallback={
+                                <p role="status" className="my-4">
+                                    Carregando prévia...
+                                </p>
+                            }
+                        >
+                            <VisualizadorPdf url={partitura.arquivoUrl} />
+                        </Suspense>
 
                         <a
                             href={partitura.arquivoUrl}
