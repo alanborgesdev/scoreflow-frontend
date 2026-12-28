@@ -31,6 +31,7 @@ Em [Área do administrador](https://scoreflow-frontend-one.vercel.app/login), cl
 - Lista paginada
 - PDF com fonte, licença e crédito
 - Área do administrador para cadastrar, editar, excluir e enviar partituras
+- Envio de PDF por arquivo ou por link da Mutopia
 
 ## Decisões técnicas
 
