@@ -88,6 +88,15 @@ export function FormPartitura() {
             return;
         }
 
+        if (!editando) {
+            const temArquivo = Boolean(arquivo?.size);
+            if (temArquivo === Boolean(dados.get("arquivoLink"))) {
+                setErro("Anexe um PDF ou cole o link, apenas um dos dois.");
+                return;
+            }
+            if (!temArquivo) dados.delete("arquivo");
+        }
+
         setEnviando(true);
         try {
             if (editando) {
@@ -188,16 +197,29 @@ export function FormPartitura() {
                 </label>
 
                 {!editando && (
-                    <label className="block text-sm font-medium">
-                        Arquivo PDF
-                        <input
-                            name="arquivo"
-                            type="file"
-                            accept="application/pdf"
-                            className={campo}
-                            required
-                        />
-                    </label>
+                    <fieldset className="space-y-3 rounded-lg border-2 border-slate-200 p-3">
+                        <legend className="px-1 text-sm font-semibold">
+                            PDF: anexe o arquivo ou cole o link
+                        </legend>
+                        <label className="block text-sm font-medium">
+                            Arquivo PDF
+                            <input
+                                name="arquivo"
+                                type="file"
+                                accept="application/pdf"
+                                className={campo}
+                            />
+                        </label>
+                        <label className="block text-sm font-medium">
+                            Link do PDF na Mutopia
+                            <input
+                                name="arquivoLink"
+                                type="url"
+                                className={campo}
+                                placeholder="https://www.mutopiaproject.org/..."
+                            />
+                        </label>
+                    </fieldset>
                 )}
 
                 {erro && (
