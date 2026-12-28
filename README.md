@@ -10,8 +10,6 @@ Visitantes buscam músicas e abrem as partituras em PDF sem login. Apenas o admi
 
 Acesse o projeto publicado: https://scoreflow-frontend-one.vercel.app
 
-A primeira carga pode levar cerca de 50 segundos, porque a API usa uma hospedagem gratuita.
-
 ## Teste a área administrativa
 
 Em [Área do administrador](https://scoreflow-frontend-one.vercel.app/login), clique em **Entrar como visitante**. Você pode navegar pelas telas sem senha e nenhum dado é alterado.
