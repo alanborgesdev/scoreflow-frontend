@@ -6,6 +6,7 @@ import { FormPartitura } from "./pages/FormPartitura";
 import { DetalheMusica } from "./pages/DetalheMusica";
 import { Login } from "./pages/Login";
 import { RotaProtegida } from "./components/RotaProtegida";
+import { Assistente } from "./pages/Assistente";
 
 function App() {
     return (
@@ -13,6 +14,7 @@ function App() {
             <Routes>
                 <Route path="/" element={<ListaMusicas />} />
                 <Route path="/login" element={<Login />} />
+                <Route path="/assistente" element={<Assistente />} />
                 <Route element={<RotaProtegida />}>
                     <Route path="/admin" element={<AdminMusicas />} />
                     <Route path="/admin/nova" element={<FormMusica />} />

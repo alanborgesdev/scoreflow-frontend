@@ -140,3 +140,17 @@ export function editarPartitura(
         JSON.stringify(Object.fromEntries(dados)),
     );
 }
+
+export type RespostaAssistente = { resposta: string; musicas: Musica[] };
+
+export async function perguntarAssistente(pergunta: string) {
+    const resposta = await fetch(`${API_URL}/assistente`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pergunta }),
+    });
+    const corpo = await resposta.json().catch(() => null);
+    if (!resposta.ok)
+        throw new Error(corpo?.message ?? `Erro ${resposta.status}`);
+    return corpo as RespostaAssistente;
+}

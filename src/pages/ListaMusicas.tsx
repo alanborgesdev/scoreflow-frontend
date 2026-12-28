@@ -8,6 +8,7 @@ import { EstadoLista } from "../components/EstadoLista";
 import { useMusicas } from "../hooks/useMusicas";
 import { Link } from "react-router";
 import { Paginacao } from "../components/Paginacao";
+import { AssistantWidget } from "../components/AssistantWidget";
 
 const foco =
     "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-amber-500";
@@ -95,7 +96,7 @@ export function ListaMusicas() {
                 </div>
             </header>
 
-            <main className="mx-auto -mt-11 max-w-4xl px-4 pb-8">
+            <main className="mx-auto -mt-11 max-w-4xl px-4 pb-24">
                 <section
                     aria-label="Pesquisa"
                     className="mb-6 rounded-2xl bg-white p-4 shadow-md"
@@ -240,6 +241,7 @@ export function ListaMusicas() {
                     </Link>
                 </footer>
             </main>
+            <AssistantWidget />
         </div>
     );
 }
