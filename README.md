@@ -30,12 +30,14 @@ Em [Área do administrador](https://scoreflow-frontend-one.vercel.app/login), cl
 - PDF com fonte, licença e crédito
 - Área do administrador para cadastrar, editar, excluir e enviar partituras
 - Envio de PDF por arquivo ou por link da Mutopia
+- Maestro, assistente com IA que encontra partituras a partir de perguntas em linguagem comum
 
 ## Decisões técnicas
 
 - **Repositórios separados:** frontend e backend têm testes e deploy independentes.
 - **Leitura pública:** visitantes consultam sem criar conta. Só o administrador altera dados.
 - **Acessibilidade:** nota 100 no Lighthouse nas páginas de lista e de detalhe da música.
+- **Assistente:** o widget e a página `/assistente` compartilham o mesmo chat e o histórico fica guardado enquanto a aba estiver aberta.
 
 ## Tecnologias
 
